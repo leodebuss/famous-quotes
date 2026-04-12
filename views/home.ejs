@@ -5,9 +5,10 @@
 </head>
 <body>
     <div class="container">
-        <form action="/searchByKeyword" method="GET">
+        <form  id="searchByKeywordForm" action="/searchByKeyword" method="GET">
         Keyword: <input type="text" name="keyword">
         <button class="btn btn-outline-primary">Search By Keyword</button>
+        <span id="keywordError"></span>
     </form>
     </div>
     
@@ -50,7 +51,9 @@
     </form>
     </div>
     
-    
+    <script src="/js/home.js">
+        
+    </script>
 
 </body>
 

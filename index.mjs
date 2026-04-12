@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 import express from 'express';
 import mysql from 'mysql2/promise';
 const app = express();
@@ -8,8 +10,8 @@ app.use(express.urlencoded({extended:true}));
 //setting up database connection pool, replace values in red
 const pool = mysql.createPool({
     host: "rnr56s6e2uk326pj.cbetxkdyhwsb.us-east-1.rds.amazonaws.com",
-    user: "rbi0beefgyo9m07r",
-    password: "w823d27yiacbqr86",
+    user: process.env.DB_USERNAME,
+    password: process.env.DB_PWD,
     database: "rwe78jsygs75mbc1",
     connectionLimit: 10,
     waitForConnections: true
@@ -25,6 +27,16 @@ app.get('/', async(req, res) => {
                ORDER BY category`;
     const [categories] = await pool.query(sqlC);
    res.render('home.ejs', {authors, categories})
+});
+
+// API to get the author info based on an author id
+app.get('/api/author/:author_Id', async(req, res) => {
+    let authorId = req.params.author_Id;
+    let sql = `SELECT *
+                FROM authors
+                WHERE authorId = ?`;
+    const [authorInfo] = await pool.query(sql, [authorId]);
+    res.send(authorInfo) // displays info in JSON format
 });
 
 app.get('/searchByAuthor', async(req, res) => {
@@ -58,7 +70,7 @@ app.get("/dbTest", async(req, res) => {
 app.get("/searchByKeyword", async(req, res) => {
    try {
         let keyword = req.query.keyword;
-        let sql = `SELECT quote, firstName, lastName 
+        let sql = `SELECT quote, firstName, lastName, authorId
                    FROM quotes
                    NATURAL JOIN authors
                    WHERE quote LIKE ?`;
@@ -75,7 +87,7 @@ app.get("/searchByCategory", async(req,res) => {
     try {
         console.log(req)
         let category = req.query.category;
-        let sql =  `SELECT quote, firstName, lastName FROM quotes NATURAL JOIN authors WHERE category LIKE "${category}"`;
+        let sql =  `SELECT quote, firstName, lastName, authorId FROM quotes NATURAL JOIN authors WHERE category LIKE "${category}"`;
         const [rows] = await pool.query(sql);
         res.render("quotes.ejs",{rows});
     } catch (err) {
@@ -89,7 +101,7 @@ app.get("/searchByLikes", async(req,res) => {
         console.log(req)
         let likes1 = req.query.num1;
         let likes2 = req.query.num2;
-        let sql =  `SELECT quote, firstName, lastName, likes 
+        let sql =  `SELECT quote, firstName, lastName, likes, authorId 
                     FROM quotes
                     NATURAL JOIN authors 
                     WHERE likes BETWEEN ${likes1} AND ${likes2}
